@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>甲蟲飼育記錄管理系統</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- 導航欄 -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-brand">
+                <h1>🪲 甲蟲飼育記錄管理系統</h1>
+            </div>
+            <div class="navbar-nav">
+                <button class="nav-btn active" data-page="home">首頁</button>
+                <button class="nav-btn" data-page="beetles">甲蟲管理</button>
+                <button class="nav-btn" data-page="statistics">統計分析</button>
+                <button class="nav-btn" data-page="settings">設定</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主內容區 -->
+    <main class="main-content">
+        <!-- 首頁 -->
+        <div id="home-page" class="page active">
+            <div class="container">
+                <div class="page-header">
+                    <h2>飼育概覽</h2>
+                </div>
+                
+                <!-- 統計卡片 -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">🪲</div>
+                        <div class="stat-content">
+                            <h3 id="total-beetles">0</h3>
+                            <p>總甲蟲數量</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🐛</div>
+                        <div class="stat-content">
+                            <h3 id="larva-count">0</h3>
+                            <p>幼蟲數量</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🪴</div>
+                        <div class="stat-content">
+                            <h3 id="adult-count">0</h3>
+                            <p>成蟲數量</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 最近記錄 -->
+                <div class="recent-records">
+                    <h3>最近記錄</h3>
+                    <div id="recent-records-list" class="records-list">
+                        <!-- 最近記錄將在這裡顯示 -->
+                    </div>
+                </div>
+
+                <!-- 快速操作 -->
+                <div class="quick-actions">
+                    <button class="btn btn--primary" onclick="showPage('add-beetle')">
+                        ➕ 新增甲蟲
+                    </button>
+                    <button class="btn btn--secondary" onclick="showPage('beetles')">
+                        📋 查看所有甲蟲
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 甲蟲管理頁面 -->
+        <div id="beetles-page" class="page">
+            <div class="container">
+                <div class="page-header">
+                    <h2>甲蟲管理</h2>
+                    <button class="btn btn--primary" onclick="showPage('add-beetle')">
+                        ➕ 新增甲蟲
+                    </button>
+                </div>
+
+                <!-- 篩選器 -->
+                <div class="filters">
+                    <select id="type-filter" class="form-control">
+                        <option value="">所有種類</option>
+                    </select>
+                    <select id="stage-filter" class="form-control">
+                        <option value="">所有狀態</option>
+                    </select>
+                    <input type="text" id="search-filter" class="form-control" placeholder="搜尋編號或備註">
+                </div>
+
+                <!-- 甲蟲列表 -->
+                <div id="beetles-list" class="beetles-grid">
+                    <!-- 甲蟲卡片將在這裡顯示 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 新增/編輯甲蟲頁面 -->
+        <div id="add-beetle-page" class="page">
+            <div class="container">
+                <div class="page-header">
+                    <h2 id="beetle-form-title">新增甲蟲</h2>
+                    <button class="btn btn--outline" onclick="showPage('beetles')">
+                        ← 返回列表
+                    </button>
+                </div>
+
+                <form id="beetle-form" class="beetle-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">甲蟲編號 *</label>
+                            <input type="text" id="beetle-number" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">種類 *</label>
+                            <select id="beetle-type" class="form-control" required>
+                                <option value="">請選擇種類</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">產地</label>
+                            <input type="text" id="beetle-origin" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">性別</label>
+                            <select id="beetle-gender" class="form-control">
+                                <option value="">不明</option>
+                                <option value="公">公</option>
+                                <option value="母">母</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">當前狀態 *</label>
+                            <select id="beetle-stage" class="form-control" required>
+                                <option value="">請選擇狀態</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">取得日期</label>
+                            <input type="date" id="beetle-acquire-date" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">父系資訊</label>
+                            <input type="text" id="beetle-father" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">母系資訊</label>
+                            <input type="text" id="beetle-mother" class="form-control">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">備註</label>
+                        <textarea id="beetle-notes" class="form-control" rows="3"></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn--primary">
+                            💾 儲存甲蟲
+                        </button>
+                        <button type="button" class="btn btn--outline" onclick="showPage('beetles')">
+                            取消
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- 飼育記錄頁面 -->
+        <div id="records-page" class="page">
+            <div class="container">
+                <div class="page-header">
+                    <h2 id="records-title">飼育記錄</h2>
+                    <div class="header-actions">
+                        <button class="btn btn--primary" onclick="showPage('add-record')">
+                            ➕ 新增記錄
+                        </button>
+                        <button class="btn btn--outline" onclick="showPage('beetles')">
+                            ← 返回列表
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 甲蟲資訊摘要 -->
+                <div id="beetle-summary" class="beetle-summary">
+                    <!-- 甲蟲摘要資訊將在這裡顯示 -->
+                </div>
+
+                <!-- 記錄時間軸 -->
+                <div id="records-timeline" class="records-timeline">
+                    <!-- 記錄將在這裡顯示 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 新增記錄頁面 -->
+        <div id="add-record-page" class="page">
+            <div class="container">
+                <div class="page-header">
+                    <h2>新增飼育記錄</h2>
+                    <button class="btn btn--outline" onclick="goBackToRecords()">
+                        ← 返回記錄
+                    </button>
+                </div>
+
+                <form id="record-form" class="record-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">記錄日期 *</label>
+                            <input type="date" id="record-date" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">記錄類型 *</label>
+                            <select id="record-type" class="form-control" required>
+                                <option value="">請選擇記錄類型</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- 幼蟲記錄欄位 -->
+                    <div id="larva-fields" class="record-fields">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label">體重 (公克)</label>
+                                <input type="number" id="larva-weight" class="form-control" step="0.1">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">頭幅 (毫米)</label>
+                                <input type="number" id="larva-head" class="form-control" step="0.1">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">體長 (毫米)</label>
+                                <input type="number" id="larva-length" class="form-control" step="0.1">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">齡期</label>
+                                <select id="larva-instar" class="form-control">
+                                    <option value="">請選擇齡期</option>
+                                    <option value="L1">L1（一齡）</option>
+                                    <option value="L2">L2（二齡）</option>
+                                    <option value="L3">L3（三齡）</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">食材類型</label>
+                                <select id="larva-food" class="form-control">
+                                    <option value="">請選擇食材</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">容器大小</label>
+                                <select id="larva-container" class="form-control">
+                                    <option value="">請選擇容器大小</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">溫度 (°C)</label>
+                                <input type="number" id="larva-temperature" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">濕度 (%)</label>
+                                <input type="number" id="larva-humidity" class="form-control">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">外觀狀態</label>
+                            <textarea id="larva-appearance" class="form-control" rows="2"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- 成蟲記錄欄位 -->
+                    <div id="adult-fields" class="record-fields">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label">體長 (毫米)</label>
+                                <input type="number" id="adult-length" class="form-control" step="0.1">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">進食狀況</label>
+                                <select id="adult-feeding" class="form-control">
+                                    <option value="">請選擇</option>
+                                    <option value="正常">正常</option>
+                                    <option value="食慾不佳">食慾不佳</option>
+                                    <option value="拒食">拒食</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">活動狀況</label>
+                                <select id="adult-activity" class="form-control">
+                                    <option value="">請選擇</option>
+                                    <option value="活躍">活躍</option>
+                                    <option value="一般">一般</option>
+                                    <option value="較少活動">較少活動</option>
+                                    <option value="不活動">不活動</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">交配對象</label>
+                                <input type="text" id="adult-mate" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">產卵數量</label>
+                                <input type="number" id="adult-eggs" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">健康狀況</label>
+                                <select id="adult-health" class="form-control">
+                                    <option value="">請選擇</option>
+                                    <option value="健康">健康</option>
+                                    <option value="輕微異常">輕微異常</option>
+                                    <option value="生病">生病</option>
+                                    <option value="瀕死">瀕死</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">備註</label>
+                        <textarea id="record-notes" class="form-control" rows="3"></textarea>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn--primary">
+                            💾 儲存記錄
+                        </button>
+                        <button type="button" class="btn btn--outline" onclick="goBackToRecords()">
+                            取消
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- 統計分析頁面 -->
+        <div id="statistics-page" class="page">
+            <div class="container">
+                <div class="page-header">
+                    <h2>統計分析</h2>
+                </div>
+
+                <!-- 生長曲線圖 -->
+                <div class="chart-section">
+                    <h3>生長曲線</h3>
+                    <div class="chart-container" style="position: relative; height: 400px;">
+                        <canvas id="growthChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- 統計摘要 -->
+                <div class="stats-summary">
+                    <h3>飼育統計</h3>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <h4>各階段分佈</h4>
+                            <div id="stage-distribution"></div>
+                        </div>
+                        <div class="stat-card">
+                            <h4>種類分佈</h4>
+                            <div id="type-distribution"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 設定頁面 -->
+        <div id="settings-page" class="page">
+            <div class="container">
+                <div class="page-header">
+                    <h2>設定</h2>
+                </div>
+
+                <div class="settings-sections">
+                    <div class="settings-section">
+                        <h3>數據管理</h3>
+                        <div class="settings-actions">
+                            <button class="btn btn--secondary" onclick="exportData()">
+                                📤 匯出數據
+                            </button>
+                            <button class="btn btn--secondary" onclick="importData()">
+                                📥 匯入數據
+                            </button>
+                            <button class="btn btn--outline" onclick="clearAllData()">
+                                🗑️ 清除所有數據
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="settings-section">
+                        <h3>系統資訊</h3>
+                        <p>甲蟲飼育記錄管理系統 v1.0</p>
+                        <p>數據儲存於瀏覽器本機存儲</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 確認對話框 -->
+    <div id="confirm-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="confirm-title">確認操作</h3>
+            </div>
+            <div class="modal-body">
+                <p id="confirm-message">您確定要執行此操作嗎？</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn--primary" id="confirm-yes">確認</button>
+                <button class="btn btn--outline" id="confirm-no">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
